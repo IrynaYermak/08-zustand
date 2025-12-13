@@ -8,7 +8,7 @@ import { useQuery, keepPreviousData } from '@tanstack/react-query';
 import { useState, useEffect } from 'react';
 import Link from 'next/link';
 import { useDebouncedCallback } from 'use-debounce';
-import { toast, Toaster } from 'react-hot-toast';
+// import { toast, Toaster } from 'react-hot-toast';
 import css from './NotesPage.module.css';
 
 interface NotesClientProps {
@@ -34,13 +34,13 @@ export default function NotesClient({ tag }: NotesClientProps) {
   });
   const totalPages = response?.totalPages ?? 0;
 
-  useEffect(() => {
-    if (isSuccess && response?.notes.length === 0) {
-      toast.error('No notes found for your request.');
-    }
-  }, [isSuccess, response?.notes.length]);
+  // useEffect(() => {
+  //   if (isSuccess && response?.notes.length === 0) {
+  //     toast.error('No notes found for your request.');
+  //   }
+  // }, [isSuccess, response?.notes.length]);
 
-  const hendleSearch = useDebouncedCallback((value: string) => {
+  const handleSearch = useDebouncedCallback((value: string) => {
     setSearch(value);
     setPage(1);
   }, 300);
@@ -48,13 +48,12 @@ export default function NotesClient({ tag }: NotesClientProps) {
   return (
     <>
       <section className={css.app}>
-        <Toaster />
         <div className={css.toolbar}>
           <SearchBox
             search={inputValue}
             onChange={e => {
               setInputValue(e.target.value);
-              hendleSearch(e.target.value);
+              handleSearch(e.target.value);
             }}
           />
           {totalPages > 0 && (
@@ -70,7 +69,12 @@ export default function NotesClient({ tag }: NotesClientProps) {
         </div>
         {isLoading && <p>Loading...</p>}
         {isError && <Error />}
-        {isSuccess && <NoteList notes={response.notes} />}
+        {isSuccess && response?.notes.length === 0 && (
+          <p>No notes found for your request.</p>
+        )}
+        {isSuccess && response?.notes.length > 0 && (
+          <NoteList notes={response.notes} />
+        )}
       </section>
     </>
   );
