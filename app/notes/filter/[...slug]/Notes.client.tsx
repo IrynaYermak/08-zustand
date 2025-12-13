@@ -17,6 +17,7 @@ interface NotesClientProps {
 
 export default function NotesClient({ tag }: NotesClientProps) {
   const [page, setPage] = useState(1);
+  const [inputValue, setInputValue] = useState('');
   const [search, setSearch] = useState('');
 
   const {
@@ -24,7 +25,6 @@ export default function NotesClient({ tag }: NotesClientProps) {
     isSuccess,
     isError,
     isLoading,
-    isFetching,
   } = useQuery({
     queryKey: ['notes', search, page, tag],
     queryFn: () => fetchNotes({ search, page, tag }),
@@ -35,10 +35,10 @@ export default function NotesClient({ tag }: NotesClientProps) {
   const totalPages = response?.totalPages ?? 0;
 
   useEffect(() => {
-    if (response?.notes.length === 0) {
+    if (isSuccess && response?.notes.length === 0) {
       toast.error('No notes found for your request.');
     }
-  }, [response?.notes.length]);
+  }, [isSuccess, response?.notes.length]);
 
   const hendleSearch = useDebouncedCallback((value: string) => {
     setSearch(value);
@@ -51,8 +51,11 @@ export default function NotesClient({ tag }: NotesClientProps) {
         <Toaster />
         <div className={css.toolbar}>
           <SearchBox
-            search={search}
-            onChange={e => hendleSearch(e.target.value)}
+            search={inputValue}
+            onChange={e => {
+              setInputValue(e.target.value);
+              hendleSearch(e.target.value);
+            }}
           />
           {totalPages > 0 && (
             <Pagination
@@ -65,7 +68,7 @@ export default function NotesClient({ tag }: NotesClientProps) {
             Create note +
           </Link>
         </div>
-        {isLoading || (isFetching && <p>Loading...</p>)}
+        {isLoading && <p>Loading...</p>}
         {isError && <Error />}
         {isSuccess && <NoteList notes={response.notes} />}
       </section>
