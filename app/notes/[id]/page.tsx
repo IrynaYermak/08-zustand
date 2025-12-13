@@ -7,13 +7,13 @@ import {
 } from '@tanstack/react-query';
 import NoteDetailsClient from './NoteDetails.client';
 
-type NotePageProps = {
+interface NotePageProps {
   params: Promise<{ id: string }>;
-};
+}
 
 export async function generateMetadata({
   params,
-}: PropsFilter): Promise<Metadata> {
+}: NotePageProps): Promise<Metadata> {
   const { id } = await params;
   const note = await fetchNoteById(id);
   return {

@@ -17,15 +17,18 @@ export default function NoteForm() {
 
   const { mutate, isError, isPending } = useMutation({
     mutationFn: createNote,
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['notes'] });
+    onSuccess: async () => {
+      await queryClient.invalidateQueries({ queryKey: ['notes'] });
+      // await queryClient.refetchQueries({ queryKey: ['notes'] });
       clearDraft();
-      router.push('/notes/filter/all');
+      // router.push('/notes/filter/all');
+      router.back();
     },
   });
 
   const handleCancel = () => {
-    router.push('/notes/filter/all');
+    // router.push('/notes/filter/all');
+    router.back();
   };
 
   const handleChange = (
@@ -37,7 +40,7 @@ export default function NoteForm() {
   };
 
   const handleTaskCreate = (formData: FormData) => {
-    const values = Object.fromEntries(formData) as NewNoteData;
+    const values = Object.fromEntries(formData) as unknown as NewNoteData;
 
     if (!values.title.trim()) {
       alert('Title cannot be empty.');
