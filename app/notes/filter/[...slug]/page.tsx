@@ -1,4 +1,5 @@
 import { fetchNotes } from '@/lib/api';
+import { Metadata } from 'next';
 import NotesClient from './Notes.client';
 import {
   QueryClient,
@@ -8,6 +9,30 @@ import {
 
 interface PropsFilter {
   params: Promise<{ slug: string[] }>;
+}
+
+export async function generateMetadata({
+  params,
+}: PropsFilter): Promise<Metadata> {
+  const { slug } = await params;
+  const tag = slug[0];
+  return {
+    title: tag === 'all' ? 'All Notes page' : `Notes page - "${tag}"`,
+    description: tag === 'all' ? 'All Notes' : `Notes tagged with "${tag}"`,
+    openGraph: {
+      title: tag === 'all' ? 'All Notes page' : `Notes page - "${tag}"`,
+      description: tag === 'all' ? 'All Notes' : `Notes tagged with "${tag}"`,
+      url: `https://notehub.com/notes/${tag}`,
+      images: [
+        {
+          url: 'https://ac.goit.global/fullstack/react/og-meta.jpg',
+          width: 1200,
+          height: 630,
+          alt: `NoteHub`,
+        },
+      ],
+    },
+  };
 }
 
 export default async function Notes({ params }: PropsFilter) {

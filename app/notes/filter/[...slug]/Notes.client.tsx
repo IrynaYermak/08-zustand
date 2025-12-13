@@ -2,17 +2,14 @@
 import NoteList from '@/components/NoteList/NoteList';
 import Pagination from '@/components/Pagination/Pagination';
 import SearchBox from '@/components/SearchBox/SearchBox';
-import Modal from '@/components/Modal/Modal';
-import NoteForm from '@/components/NoteForm/NoteForm';
 import Error from '@/components/Error/Error';
-import useModalControl from '@/hooks/useModalControl';
 import { fetchNotes } from '@/lib/api';
 import { useQuery, keepPreviousData } from '@tanstack/react-query';
 import { useState, useEffect } from 'react';
+import Link from 'next/link';
 import { useDebouncedCallback } from 'use-debounce';
 import { toast, Toaster } from 'react-hot-toast';
 import css from './NotesPage.module.css';
-// import Link from 'next/link';
 
 interface NotesClientProps {
   tag?: string;
@@ -21,7 +18,6 @@ interface NotesClientProps {
 export default function NotesClient({ tag }: NotesClientProps) {
   const [page, setPage] = useState(1);
   const [search, setSearch] = useState('');
-  const { isModalOpen, openModal, closeModal } = useModalControl();
 
   const {
     data: response,
@@ -65,18 +61,13 @@ export default function NotesClient({ tag }: NotesClientProps) {
               onPageChange={setPage}
             />
           )}
-          <button className={css.button} onClick={openModal}>
+          <Link className={css.button} href="/notes/action/create">
             Create note +
-          </button>
+          </Link>
         </div>
         {isLoading || (isFetching && <p>Loading...</p>)}
         {isError && <Error />}
         {isSuccess && <NoteList notes={response.notes} />}
-        {isModalOpen && (
-          <Modal onClose={closeModal}>
-            <NoteForm onSuccessClose={closeModal} />
-          </Modal>
-        )}
       </section>
     </>
   );
